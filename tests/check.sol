@@ -1,7 +1,7 @@
 #!/usr/bin/env sol
 C = use "sol/lib/project".
 W = use "../scripts/webtest".
-J = use "sol/lib/json".
+J = use "std/jsondoc".
 runChecks u =
   _ = C.setup Unit;
   _ = C.command ["fpr","build","tests/check.fpr","-o","build/check"];
@@ -20,4 +20,4 @@ runChecks u =
   C.report "evidence/results.json" (J.JObj [("passed",J.JBool True),("runner",J.JStr "Sol"),
     ("checks",J.JArr [J.JStr "native application behavior",J.JStr "real loopback HTTP 200",J.JStr "application title",J.JStr "owned server cleanup"]),
     ("compiler",J.JStr (Str.trim (C.command ["fpr","--version"]))) ]).
-> runChecks Unit.
+>! runChecks Unit.
