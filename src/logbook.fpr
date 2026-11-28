@@ -86,8 +86,8 @@ fields = Live.field Live.Always @Model.nextId :: Nil.
 # ---- update ---------------------------------------------------------------------------------
 # `store` is the log's Store: a command closes over it, update itself stays pure
 updateWith store ev m = case ev of
-    Live.Joined sid -> ({m | sessions = newSess sid :: m.sessions}, Nil)
-  | Live.Left sid -> ({m | sessions = List.filter (fn s -> s.sid != sid) m.sessions}, Nil)
+    Live.Joined sid -> ({m | sessions = Live.sessionPut (fn s -> s.sid) (newSess sid) m.sessions}, Nil)
+  | Live.Left sid -> ({m | sessions = Live.sessionDrop (fn s -> s.sid) sid m.sessions}, Nil)
   | Live.Refused _ _ -> (m, Nil)
   | Live.Msg sid msg -> (case msg of
         Post tags text -> post store sid (tagList tags) (String.trim text) m
@@ -132,9 +132,7 @@ told sid text m = withSess sid (fn s -> {s | toast = text}) m.
 toastLater who = Live.After 1500 (ClearToastFor who) :: Nil.
 
 withSess sid f m = {m | sessions = List.map (fn s -> if s.sid == sid then f s else s) m.sessions}.
-sessOf sid m = case List.find (fn s -> s.sid == sid) m.sessions of
-    Option.Some s -> s
-  | Option.None -> newSess sid.
+sessOf sid m = Live.sessionGet (fn s -> s.sid) newSess sid m.sessions.
 
 # tags as typed: comma separated, blanks dropped
 tagList tags = List.filter (fn t -> strlen t > 0) (List.map String.trim (String.split "," tags)).
