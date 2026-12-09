@@ -1,3 +1,5 @@
+profile extbase.
+
 App = use "../src/logbook".
 Store = use "std/store".
 Live = use "std/live".
