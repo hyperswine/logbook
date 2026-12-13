@@ -2,35 +2,52 @@
 
 A standalone digital observation log with tags, search, editing, browser sessions and durable sharded storage.
 
-## Install and run
+## Quick start
 
-Tested with Homebrew FP-RISC 0.12.0 on macOS ARM64.
+Logbook is an FP-RISC service. Install FP-RISC with Sol and a native C
+toolchain (Xcode Command Line Tools on macOS). The project requests FP-RISC
+0.18.0 in [fpr.toml](fpr.toml). Check the selected version from the repository
+root, especially if you have several toolchains installed.
 
 ```sh
-brew install hyperswine/tap/fprisc
 git clone https://github.com/hyperswine/logbook.git
 cd logbook
-sol project.sol build
-sol project.sol run --port=6700
+fpr --version
+fpr check
+fpr run -- --port=6700
 ```
 
-Open http://127.0.0.1:6700/. Data defaults to `data/logbook.kvlog` plus its sibling `.store` directory. Use `--store=PATH`, `--address=ADDRESS`, `--dev` or `--replay` as in the upstream example.
+Open http://127.0.0.1:6700/. The server creates `data/` on first use of
+the default store. Keep `data/logbook.kvlog` and its sibling `.store`
+directory together. To try an isolated log, supply `--store=PATH` with an
+existing parent directory. Other options include `--address=ADDRESS`,
+`--dev` and `--replay`.
 
-## Test
+## Two ways to work
 
-```sh
-sol project.sol test
-```
+Run these commands from the repository root. Use the project commands
+for everyday builds and the Sol commands when you want the scripted setup
+and launcher. Both use the same manifest and integration test.
 
-Native tests cover tags, legacy parsing, store roundtrips/deletion, search and ID reservation. The Sol integration test starts a real server on an ephemeral loopback port and checks its HTTP response/title, then cleans up the owned process.
+| Task | Manifest-driven | Sol |
+| --- | --- | --- |
+| Build `build/logbook` | `fpr build` | `sol project.sol build` |
+| Start the service | `fpr run -- --port=6700` | `sol project.sol run --port=6700` |
+| Run tests with output | `fpr test -v` | `sol project.sol test` |
 
-Builds can take several minutes for the larger applications. Build/test commands have explicit deadlines and return a failure when a child process fails. Generated binaries, caches, data, keys and raw logs are excluded from Git.
+Use `fpr build --release` for `build/release/logbook`. The built executable
+runs directly without Sol. For development reloads, keep `fpr` on PATH
+and run from the checkout so the watcher can find `src/logbook.fpr`.
 
-## Build tools
+## Tests
 
-All project orchestration and test scripts are **Sol**. There are no Makefiles, Python or Node scripts.
+`fpr test` builds the application and runs the native checks and a loopback
+HTTP smoke test. The tests use temporary stores and an ephemeral port.
+A cold build can take several minutes. The runner writes
+`evidence/native-checks.log` and refreshes the tracked `evidence/results.json`.
 
-The application is built directly with `fpr build`; its ordinary native executable runs without Sol. Sol drives builds, tests and the optional launcher. Native builds still need Xcode Command Line Tools; standard filesystem utilities are used to prepare directories. Test HTTP requests use Sol's linked libcurl backend, with no curl executable.
+See [Workflow guidelines](docs/WORKFLOWS.md) for where to add a project
+setting, a scripted step or a new test.
 
 ## Source and license
 

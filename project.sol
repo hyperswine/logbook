@@ -1,15 +1,14 @@
 #!/usr/bin/env sol
+# Compatibility commands. Keep the entry point and compiler version in fpr.toml.
 C = use "sol/lib/project".
 build u =
   _ = C.setup Unit;
-  extra = [];
-  _ = print (C.command (["fpr","build","src/logbook.fpr","-o","build/logbook"] + extra));
-  Unit.
+  print (C.command ["fpr", "build"]).
 start arguments =
   _ = build Unit;
   C.live (["./build/logbook"] + arguments).
 >! case args Unit of
     ["build"] -> build Unit
   | "run" :: arguments -> _ = start arguments; Unit
-  | ["test"] -> _ = build Unit; print (C.command ["sol","tests/check.sol"])
-  | other -> print "Usage: sol project.sol build | run [application flags] | test".
+  | ["test"] -> print (C.command ["fpr", "test", "-v"])
+  | other -> error "Usage: sol project.sol build | run [application flags] | test".

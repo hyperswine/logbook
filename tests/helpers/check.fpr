@@ -1,4 +1,4 @@
-App = use "../src/logbook".
+App = use "../../src/logbook".
 Store = use "std/store".
 Live = use "std/live".
 List = use "std/list".

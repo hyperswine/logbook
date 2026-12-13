@@ -1,0 +1,13 @@
+manifest = 1
+
+[project]
+name = "logbook"
+version = "0.1.0"
+kind = "service"
+entry = "src/logbook.fpr"
+
+[toolchain]
+fpr = "0.18.0"
+
+[target]
+name = "host"

@@ -3,7 +3,7 @@
 # tagged, searchable, editable.  A LIVE app on a plain posix process (docs/2026-09-20-LIVE.md):
 # one model, an actor per browser tab, the page split into statics and dynamics.
 #
-#   sol project.sol run --port=6700 --store=data/logbook.kvlog
+#   fpr run -- --port=6700 --store=data/logbook.kvlog
 #
 # THE DATA.  An entry is a record; the log is a list of them, NEWEST FIRST, so
 # the first page is the head of the list and adding is a cons.  The list and
@@ -22,6 +22,7 @@ profile base.
 
 Live = use "std/live".
 Config = use "std/config".
+File = use "std/file".
 Decode = use "std/decode".
 Json = use "std/json".
 KvLog = use "std/kvlog".
@@ -336,6 +337,9 @@ main = case Config.load { defaults = Json.object (("port", Json.Integer 6700) ::
       if replay then
         checkReplay store
       else
+        _ = if store == "data/logbook.kvlog" then (case File.create "data" of
+              Ok _ -> Unit
+            | Err why -> Program.fail 1 "logbook: {why}") else Unit;
         exe = "/tmp/logbook-{port}.bin";
         src = "src/logbook.fpr";
         cfg = { address = address, port = port, title = "Logbook", store = store, journal = True, script = script,
