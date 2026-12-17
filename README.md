@@ -6,7 +6,7 @@ A standalone digital observation log with tags, search, editing, browser session
 
 Logbook is an FP-RISC service. Install FP-RISC with Sol and a native C
 toolchain (Xcode Command Line Tools on macOS). The project requests FP-RISC
-0.18.0 in [fpr.toml](fpr.toml). Check the selected version from the repository
+0.24.0-dev in [fpr.toml](fpr.toml) for the unified MVU driver. Check the selected version from the repository
 root, especially if you have several toolchains installed.
 
 ```sh

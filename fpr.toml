@@ -7,7 +7,7 @@ kind = "service"
 entry = "src/logbook.fpr"
 
 [toolchain]
-fpr = "0.18.0"
+fpr = "0.24.0-dev"
 
 [target]
 name = "host"
