@@ -4,11 +4,11 @@
 C = use "sol/lib/project".
 
 build u =
-  _ = C.setup Unit;
+  C.setup Unit >>
   print (C.command ["fpr", "build"]).
 
 start arguments =
-  _ = build Unit;
+  build Unit >>
   C.live (["./build/logbook"] + arguments).
 
 >! case args Unit of
